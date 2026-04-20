@@ -1,0 +1,15 @@
+[project]
+name = "converter-backend"
+version = "0.1.0"
+description = "Converter API — PDF/Image processing backend"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.136.0",
+    "pillow>=12.2.0",
+    "pydantic-settings>=2.13.1",
+    "pypdf>=6.10.2",
+    "uvicorn>=0.44.0",
+]
+
+[dependency-groups]
+dev = []
