@@ -40,6 +40,10 @@ app.add_middleware(
         "X-Merge-Total-Pages",
         "X-Convert-File-Count",
         "X-Convert-Page-Count",
+        "X-Compress-Original-Size",
+        "X-Compress-Output-Size",
+        "X-Compress-Page-Count",
+        "X-Compress-Target-Reached",
     ],
 )
 
