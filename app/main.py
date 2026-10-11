@@ -44,6 +44,13 @@ app.add_middleware(
         "X-Compress-Output-Size",
         "X-Compress-Page-Count",
         "X-Compress-Target-Reached",
+        "X-Split-Mode",
+        "X-Split-Source-Pages",
+        "X-Split-Output-Count",
+        "X-Split-Output-Pages",
+        "X-Split-Original-Size",
+        "X-Split-Output-Size",
+        "X-Split-Filename",
     ],
 )
 
