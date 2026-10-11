@@ -225,8 +225,12 @@ def _remap_toc(toc: list[list], pages: list[int]) -> list[list]:
 def _build_part(src: fitz.Document, src_toc: list[list], part: SplitPart) -> bytes:
     out = fitz.open()
     try:
-        for first, last in _runs(part.pages):
-            out.insert_pdf(src, from_page=first, to_page=last)
+        try:
+            for first, last in _runs(part.pages):
+                out.insert_pdf(src, from_page=first, to_page=last)
+        except RuntimeError as exc:
+            # MuPDF can open (repair) some damaged files but then fail on copy.
+            raise PdfSplitError("CORRUPT_PDF", f"The PDF is damaged and could not be split: {exc}") from exc
         out.set_metadata({
             key: src.metadata.get(key) or ""
             for key in ("title", "author", "subject", "keywords", "creator")
