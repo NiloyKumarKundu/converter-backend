@@ -96,6 +96,9 @@ def test_parse_valid(text, expected):
         ("1," * 600, "INVALID_RANGE_SYNTAX"),
         ("5-3", "REVERSED_RANGE"),
         ("5-3,a", "REVERSED_RANGE"),
+        ("1234567", "INVALID_RANGE_SYNTAX"),
+        ("99999999999999999999-99999999999999999998", "INVALID_RANGE_SYNTAX"),
+        ("5-3," + "\U0001f600" * 500, "REVERSED_RANGE"),
     ],
 )
 def test_parse_invalid(text, code):
@@ -129,6 +132,9 @@ def test_every_n_invalid(text):
         (".pdf", "document"),
         ("x" * 100 + ".pdf", "x" * 80),
         ("noext", "noext"),
+        ("a\u0085b.pdf", "a\u0085b"),
+        ("\ufeffbom.pdf", "\ufeffbom"),
+        ("a\u00a0 b.pdf", "a\u00a0 b"),
     ],
 )
 def test_safe_stem(filename, expected):
@@ -349,7 +355,12 @@ def test_endpoint_non_ascii_filename():
     assert unquote(res.headers["x-split-filename"]) == "Résumé (final)_split.zip"
     disposition = res.headers["content-disposition"]
     assert "filename*=UTF-8''R%C3%A9sum%C3%A9%20%28final%29_split.zip" in disposition
-    assert 'filename="Rsum (final)_split.zip"' in disposition
+    assert 'filename="split.zip"' in disposition
+
+
+def test_endpoint_ascii_filename_fallback():
+    res = post(make_pdf(4), filename="plain.pdf", mode="ranges", ranges="2-3")
+    assert 'filename="plain_p2-3.pdf"' in res.headers["content-disposition"]
 
 
 @pytest.mark.parametrize(

@@ -48,10 +48,11 @@ SPLIT_MODES = ("ranges", "fixed", "extract", "burst")
 
 # Whitespace is ASCII space/tab only — matches the JS mirror exactly.
 _WS = " \t"
-_TOKEN_RE = re.compile(r"([1-9][0-9]*)[ \t]*(?:-[ \t]*([1-9][0-9]*)?)?")
+# Page numbers are capped at 6 digits (far above _MAX_PAGES) so JS never loses precision.
+_TOKEN_RE = re.compile(r"([1-9][0-9]{0,5})[ \t]*(?:-[ \t]*([1-9][0-9]{0,5})?)?")
 _EVERY_N_RE = re.compile(r"[0-9]{1,6}")
 _UNSAFE_CHARS_RE = re.compile(r'[\x00-\x1f\x7f/\\:*?"<>|]')
-_WHITESPACE_RE = re.compile(r"\s+")
+_SPACES_RE = re.compile(r" +")  # controls (incl. \t\n\r) are already stripped by _UNSAFE_CHARS_RE
 
 
 # ── Input parsing ───────────────────────────────────────────────────────────────
@@ -112,8 +113,8 @@ def safe_stem(filename: str) -> str:
     """Derive a filesystem-safe base name from the uploaded filename."""
     stem = filename[:-4] if filename.lower().endswith(".pdf") else filename
     stem = _UNSAFE_CHARS_RE.sub("", stem)
-    stem = _WHITESPACE_RE.sub(" ", stem).strip()
-    stem = stem[:_MAX_STEM_LENGTH].strip()
+    stem = _SPACES_RE.sub(" ", stem).strip(" ")
+    stem = stem[:_MAX_STEM_LENGTH].strip(" ")
     return stem or "document"
 
 

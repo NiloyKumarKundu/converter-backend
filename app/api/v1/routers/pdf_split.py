@@ -113,8 +113,10 @@ ValidatedSplit = Annotated[SplitRequest, Depends(validate_split_upload)]
 
 def _content_disposition(filename: str) -> str:
     """ASCII fallback plus RFC 5987 filename* so non-ASCII names survive."""
-    fallback = filename.encode("ascii", "ignore").decode().replace('"', "").replace("\\", "")
-    if not fallback.rsplit(".", 1)[0].strip():
+    if filename.isascii():
+        fallback = filename.replace('"', "").replace("\\", "")
+    else:
+        # Stripping non-ASCII leaves fragments like "_p02.pdf"; use a generic name instead.
         fallback = "split.zip" if filename.endswith(".zip") else "split.pdf"
     return f"attachment; filename=\"{fallback}\"; filename*=UTF-8''{quote(filename, safe='')}"
 
